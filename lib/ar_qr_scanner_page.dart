@@ -87,6 +87,50 @@ class _ArQrScannerPageState extends State<ArQrScannerPage> {
     });
   }
 
+  Future<void> _enterUrlManually() async {
+    final TextEditingController controller = TextEditingController();
+    
+    final String? url = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Enter 3D Model URL'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'https://example.com/model.glb',
+            labelText: 'URL',
+            border: OutlineInputBorder(),
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+
+    if (url != null && url.isNotEmpty && mounted) {
+      setState(() {
+        _lastScannedUrl = url;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('URL entered successfully!'),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool hasValidUrl = _lastScannedUrl != null && 
@@ -143,6 +187,23 @@ class _ArQrScannerPageState extends State<ArQrScannerPage> {
                 ),
                 backgroundColor: Colors.blue,
                 foregroundColor: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            
+            // Manual URL Entry Button (for emulator testing)
+            OutlinedButton.icon(
+              onPressed: _enterUrlManually,
+              icon: const Icon(Icons.edit, size: 20),
+              label: const Text(
+                'Enter URL Manually',
+                style: TextStyle(fontSize: 16),
+              ),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
               ),
             ),
             const SizedBox(height: 32),
